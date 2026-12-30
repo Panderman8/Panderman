@@ -23,16 +23,22 @@ function NavList({ path }: { path: string }) {
   return (
     <>
       {NAV.map((n) => (
-        <Link
-          key={n.href}
-          href={n.href}
-          className={cn(
-            "rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground",
-            path === n.href && "bg-foreground/[0.06] text-foreground",
-          )}
-        >
-          {n.label}
-        </Link>
+        n.href === "/#cara-pesan" ? (
+          <a key={n.href} href={n.href} className="rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground">
+            {n.label}
+          </a>
+        ) : (
+          <Link
+            key={n.href}
+            href={n.href}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground",
+              path === n.href && "bg-foreground/[0.06] text-foreground",
+            )}
+          >
+            {n.label}
+          </Link>
+        )
       ))}
     </>
   );
@@ -75,11 +81,15 @@ function MobileMenu({
       {open && createPortal(
         <div className="fixed inset-0 z-30 flex flex-col justify-between bg-background px-6 pt-28 pb-10 backdrop-blur-2xl md:hidden">
           <nav className="flex flex-col">
-            {[...NAV, ...(!isLoggedIn ? [{ href: "/masuk", label: "Masuk" }] : [])].map((n, i) => (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} style={{ "--i": i } as React.CSSProperties} className="rise border-b border-foreground/10 py-4 font-display text-4xl">
-                {n.label}
-              </Link>
-            ))}
+            {[...NAV, ...(!isLoggedIn ? [{ href: "/masuk", label: "Masuk" }] : [])].map((n, i) => {
+              const className = "rise border-b border-foreground/10 py-4 font-display text-4xl";
+              const style = { "--i": i } as React.CSSProperties;
+              return n.href === "/#cara-pesan" ? (
+                <a key={n.href} href={n.href} onClick={() => setOpen(false)} style={style} className={className}>{n.label}</a>
+              ) : (
+                <Link key={n.href} href={n.href} onClick={() => setOpen(false)} style={style} className={className}>{n.label}</Link>
+              );
+            })}
             {isLoggedIn && (
               <button
                 type="button"

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon, WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import { HeroSearch } from "@/components/hero-search";
+import { HashScroll } from "@/components/hash-scroll";
 import { getAllItems, getSettings } from "@/lib/data";
 import { HERO_PHOTO } from "@/lib/data/mock";
 import { CATEGORY_LABEL, rupiah } from "@/lib/format";
@@ -96,6 +97,7 @@ async function HomeContent() {
       </section>
 
       {/* Cara pesan: split editorial, judul menempel */}
+      <HashScroll id="cara-pesan" />
       <section id="cara-pesan" className="mx-auto grid max-w-6xl scroll-mt-24 gap-12 px-4 pt-32 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 className="font-display text-5xl leading-[1.02] sm:text-6xl">Empat langkah, <em>tanpa telepon bolak-balik.</em></h2>
