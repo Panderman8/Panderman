@@ -109,7 +109,7 @@ async function getAdminSession() {
 
 export async function getPostLoginPath() {
   const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user.role === "admin" ? "/admin" : "/pesanan";
+  return session?.user.role === "admin" ? "/admin" : "/";
 }
 
 function isInstallDateAllowed(eventStart: Date | ISODate, installDate: Date | ISODate, settings: Settings) {

@@ -468,7 +468,7 @@ export function ResetPasswordForm() {
 
 /** Kirim user ke halaman setelah login; admin diarahkan ke /verifikasi oleh twoFactorClient. */
 async function signInAndGo(router: ReturnType<typeof useRouter>, email: string, password: string, next?: string) {
-  const { data, error } = await authClient.signIn.email({ email, password, callbackURL: next ?? "/pesanan" });
+  const { data, error } = await authClient.signIn.email({ email, password, callbackURL: next ?? "/" });
   if (error) return error;
   if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) return null;
   router.replace(next ?? await getPostLoginPath());
