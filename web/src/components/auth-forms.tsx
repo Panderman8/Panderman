@@ -21,7 +21,7 @@ function Field({ id, label, ...props }: { id: string; label: string } & React.Co
   );
 }
 
-export function LoginForm({ initialEmail = "" }: { initialEmail?: string }) {
+export function LoginForm() {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [verify, setVerify] = useState<{ email: string; password: string; next?: string } | null>(null);
@@ -66,7 +66,6 @@ export function LoginForm({ initialEmail = "" }: { initialEmail?: string }) {
         type="email"
         placeholder="nama@email.com"
         autoComplete="username"
-        defaultValue={initialEmail}
         required
       />
 
@@ -145,7 +144,7 @@ export function RegisterForm() {
           }
 
           toast.success("Akun berhasil dibuat. Silakan masuk untuk memverifikasi email.");
-          router.replace(`/masuk?email=${encodeURIComponent(email)}`);
+          router.replace("/masuk");
           router.refresh();
         });
       }}
