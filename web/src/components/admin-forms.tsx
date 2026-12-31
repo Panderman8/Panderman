@@ -69,7 +69,7 @@ export function ItemDialog({ item }: { item?: Item }) {
           <F label="Harga barang asli (Rp)"><Input name="replacementPrice" type="number" min={0} defaultValue={item?.replacementPrice} required /></F>
           <F label="Spesifikasi"><Input name="spec" defaultValue={item?.spec} placeholder="5×5 m · ±40 tamu" /></F>
           <F label="Deskripsi" className="col-span-2"><Textarea name="description" rows={2} defaultValue={item?.description} /></F>
-          <F label="Foto" className="col-span-2"><Input name="image" type="file" accept=".jpg,.jpeg,.png" /><span className="block text-xs text-muted-foreground">JPG atau PNG · maks. 3 MB</span></F>
+          <F label="Foto" className="col-span-2"><Input name="image" type="file" accept=".jpg,.jpeg,.png,.webp" /><span className="block text-xs text-muted-foreground">JPG, PNG, atau WebP · maks. 3 MB</span></F>
           <DialogFooter className="col-span-2">
             <DialogClose render={<Button variant="outline" type="button" />}>Batal</DialogClose>
             <Button type="submit" disabled={pending}>{pending && <Loader2 className="animate-spin" />}Simpan</Button>

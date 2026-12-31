@@ -1,3 +1,6 @@
 import { LoginForm } from "@/components/auth-forms";
 export const metadata = { title: "Masuk" };
-export default function Page() { return <LoginForm />; }
+export default async function Page({ searchParams }: PageProps<"/masuk">) {
+  const { email } = await searchParams;
+  return <LoginForm initialEmail={typeof email === "string" ? email : ""} />;
+}

@@ -7,6 +7,7 @@ import { get, put } from "@vercel/blob";
 const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
+  "image/webp": "webp",
 };
 const PRIVATE_PAYMENT_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -20,6 +21,10 @@ async function hasValidFileSignature(file: File) {
   const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
   if (file.type === "image/jpeg") return header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
   if (file.type === "image/png") return [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((byte, index) => header[index] === byte);
+  if (file.type === "image/webp") {
+    const signature = new TextDecoder().decode(header);
+    return signature.startsWith("RIFF") && signature.slice(8, 12) === "WEBP";
+  }
   if (file.type === "application/pdf") return new TextDecoder().decode(header.slice(0, 5)) === "%PDF-";
   return false;
 }
@@ -33,7 +38,8 @@ function blobEnabled() {
 function blobCredentials(access: BlobAccess) {
   const prefix = access === "public" ? "BLOB_PUBLIC" : "BLOB_PRIVATE";
   const storeId = process.env[`${prefix}_STORE_ID`];
-  const token = process.env[`${prefix}_READ_WRITE_TOKEN`];
+  // Vercel provisions the connected private store's token under its standard name.
+  const token = process.env[`${prefix}_READ_WRITE_TOKEN`] ?? (access === "private" ? process.env.BLOB_READ_WRITE_TOKEN : undefined);
   if (process.env.VERCEL === "1" && !storeId) {
     throw new Error(`${prefix}_STORE_ID belum dikonfigurasi untuk Vercel Blob.`);
   }
@@ -49,15 +55,15 @@ async function readPrivateBlob(key: string) {
   return Buffer.from(await new Response(result.stream).arrayBuffer());
 }
 
-function safePrivateKey(key: string, folder: "payment-proofs" | "identity-documents") {
+function safePrivateKey(key: string, folder: "payment-proofs") {
   return new RegExp(`^(?:${folder}/)?[a-f0-9-]{36}\.(?:jpg|png|pdf)$`).test(key);
 }
 
 export async function saveItemImage(file: File) {
   const extension = IMAGE_EXTENSIONS[file.type];
-  if (!extension) throw new Error("Foto barang harus berformat JPG atau PNG.");
+  if (!extension) throw new Error("Foto barang harus berformat JPG, PNG, atau WebP.");
   if (!file.size || file.size > 3 * 1024 * 1024) throw new Error("Ukuran foto barang maksimal 3 MB.");
-  if (!await hasValidFileSignature(file)) throw new Error("Isi foto barang tidak sesuai dengan format JPG atau PNG.");
+  if (!await hasValidFileSignature(file)) throw new Error("Isi foto barang tidak sesuai dengan format JPG, PNG, atau WebP.");
 
   const filename = `${randomUUID()}.${extension}`;
   if (blobEnabled()) {
@@ -84,28 +90,6 @@ export async function savePaymentProof(file: File) {
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, filename), Buffer.from(await file.arrayBuffer()), { flag: "wx" });
   return filename;
-}
-
-export async function saveIdentityDocument(file: File) {
-  const extension = PRIVATE_PAYMENT_TYPES[file.type];
-  if (!extension) throw new Error("Foto KTP harus JPG, PNG, atau PDF.");
-  if (!file.size || file.size > 2 * 1024 * 1024) throw new Error("Ukuran foto KTP maksimal 2 MB.");
-  if (!await hasValidFileSignature(file)) throw new Error("Isi foto KTP tidak sesuai dengan format JPG, PNG, atau PDF.");
-  const filename = `${randomUUID()}.${extension}`;
-  if (blobEnabled()) {
-    const blob = await put(`identity-documents/${filename}`, file, { ...blobCredentials("private"), access: "private", addRandomSuffix: false, contentType: file.type });
-    return blob.pathname;
-  }
-  const folder = path.join(process.cwd(), "private-storage", "identity-documents");
-  await mkdir(folder, { recursive: true });
-  await writeFile(path.join(folder, filename), Buffer.from(await file.arrayBuffer()), { flag: "wx" });
-  return filename;
-}
-
-export async function readIdentityDocument(key: string) {
-  if (!safePrivateKey(key, "identity-documents")) throw new Error("File KTP tidak valid.");
-  if (blobEnabled()) return readPrivateBlob(key.startsWith("identity-documents/") ? key : `identity-documents/${key}`);
-  return readFile(path.join(process.cwd(), "private-storage", "identity-documents", path.basename(key)));
 }
 
 export async function readPaymentProof(key: string) {

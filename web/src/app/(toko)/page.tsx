@@ -35,7 +35,7 @@ async function HomeContent() {
   const [items, settings] = await Promise.all([getAllItems(), getSettings()]);
   const cats = (Object.keys(CATEGORY_LABEL) as Category[]).map((c) => {
     const list = items.filter((i) => i.category === c);
-    return { c, count: list.length, cover: list[0]?.image, from: Math.min(...list.map((i) => i.price)) };
+    return { c, count: list.length, cover: list[0]?.image, from: list.length ? Math.min(...list.map((i) => i.price)) : 0 };
   });
 
   return (
@@ -89,7 +89,7 @@ async function HomeContent() {
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3">
                 <p className="font-display text-2xl">{CATEGORY_LABEL[c]}</p>
-                <p className="text-xs text-muted-foreground">{count} pilihan · mulai {rupiah(from)}</p>
+                <p className="text-xs text-muted-foreground">{count ? `${count} pilihan · mulai ${rupiah(from)}` : "Belum tersedia"}</p>
               </div>
             </Link>
           ))}

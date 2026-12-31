@@ -213,7 +213,6 @@ export async function getLockedInstallDates() {
 
 const ORDER_INCLUDE = {
   lines: true,
-  user: { select: { identityDocumentKey: true } },
   payments: { orderBy: { createdAt: "asc" } },
   proposals: { orderBy: { createdAt: "desc" } },
   returnRecord: true,
@@ -250,7 +249,6 @@ function toAppOrder(row: DbOrder, includePrivateProofs = false): Order {
       name: row.customerName,
       phone: row.customerPhone,
       ...(row.customerEmail ? { email: row.customerEmail } : {}),
-      ...(includePrivateProofs && row.user.identityDocumentKey ? { identityDocumentUrl: `/api/admin/users/${row.userId}/identity` } : {}),
     },
     status: row.status,
     lines: toAppOrderLines(row.lines),
@@ -316,14 +314,6 @@ export async function getMyOrders() {
     orderBy: { createdAt: "desc" },
   });
   return rows.map((row) => toAppOrder(row));
-}
-
-export async function getHasIdentityDocument() {
-  await connection();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return false;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { identityDocumentKey: true } });
-  return Boolean(user?.identityDocumentKey);
 }
 
 export async function getOrders() {

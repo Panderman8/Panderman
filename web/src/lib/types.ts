@@ -82,7 +82,7 @@ export type Order = {
   id: string;
   code: string;
   userId: string;
-  customer: { name: string; phone: string; email?: string; identityDocumentUrl?: string };
+  customer: { name: string; phone: string; email?: string };
   status: OrderStatus;
   lines: OrderLine[];
   eventStart: ISODate;

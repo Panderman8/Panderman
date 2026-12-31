@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import type { ISODate, Settings } from "@/lib/types";
 import { z } from "zod";
 import { calculateOrderPrice, calculatePenalty, calculatePrice } from "@/lib/pricing";
-import { saveIdentityDocument as saveIdentityDocumentFile, saveItemImage, savePaymentProof } from "@/lib/storage";
+import { saveItemImage, savePaymentProof } from "@/lib/storage";
 import { randomUUID } from "node:crypto";
 import { sendNotaEmail, sendOrderNotification } from "@/lib/email";
 import { buildNotaPdf } from "@/lib/nota";
@@ -188,25 +188,6 @@ export async function uploadPaymentProof(orderId: string, form: FormData) {
     });
   } catch (error) {
     return { ok: false as const, error: error instanceof OrderSubmissionError ? error.message : "Bukti pembayaran gagal disimpan." };
-  }
-}
-
-export async function saveIdentityDocument(form: FormData) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { ok: false as const, error: "Silakan masuk untuk menyimpan foto KTP." };
-  const file = form.get("ktp");
-  if (!(file instanceof File)) return { ok: false as const, error: "Pilih foto KTP terlebih dahulu." };
-  if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type)) return { ok: false as const, error: "Foto KTP harus JPG, PNG, atau PDF." };
-  if (!file.size || file.size > 2 * 1024 * 1024) return { ok: false as const, error: "Ukuran foto KTP maksimal 2 MB." };
-  try {
-    const existing = await prisma.user.findUnique({ where: { id: session.user.id }, select: { identityDocumentKey: true } });
-    if (existing?.identityDocumentKey) return { ok: true as const };
-    const key = await saveIdentityDocumentFile(file);
-    await prisma.user.updateMany({ where: { id: session.user.id, identityDocumentKey: null }, data: { identityDocumentKey: key } });
-    return { ok: true as const };
-  } catch (error) {
-    console.error("Gagal menyimpan foto KTP:", error);
-    return { ok: false as const, error: "Foto KTP gagal disimpan. Coba lagi." };
   }
 }
 
@@ -775,8 +756,6 @@ export async function deleteCatalogEntry(kind: "item" | "package", id: string) {
 export async function submitOrder(input: SubmitOrderInput) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { ok: false as const, error: "Silakan masuk sebelum mengajukan pesanan." };
-  const identity = await prisma.user.findUnique({ where: { id: session.user.id }, select: { identityDocumentKey: true } });
-  if (!identity?.identityDocumentKey) return { ok: false as const, error: "Simpan foto KTP terlebih dahulu sebelum mengajukan pesanan." };
   const parsed = submitOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Data checkout tidak valid." };
   const validated = parsed.data;

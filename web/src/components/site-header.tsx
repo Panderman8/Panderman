@@ -24,7 +24,11 @@ function NavList({ path }: { path: string }) {
     <>
       {NAV.map((n) => (
         n.href === "/#cara-pesan" ? (
-          <a key={n.href} href={n.href} className="rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground">
+          <a
+            key={n.href}
+            href={n.href}
+            className="rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground"
+          >
             {n.label}
           </a>
         ) : (
@@ -204,7 +208,7 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-foreground/10 px-4 py-5 text-xs text-muted-foreground sm:px-6">
         <p>© 2026 {SITE.name}</p>
-        <div className="flex items-center gap-4"><p className="hidden sm:block">Data KTP & alamat hanya dilihat Anda dan admin.</p><ThemeSwitch /></div>
+        <div className="flex items-center gap-4"><p className="hidden sm:block">Data akun & alamat hanya dilihat Anda dan admin.</p><ThemeSwitch /></div>
       </div>
     </footer>
   );
